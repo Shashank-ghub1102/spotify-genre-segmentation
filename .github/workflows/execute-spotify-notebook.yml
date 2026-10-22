@@ -29,10 +29,11 @@ jobs:
           python -m pip install nbconvert
       - name: Execute analysis notebook
         run: |
+          cd spotify-genre-segmentation
           jupyter nbconvert --to notebook --execute \
-            spotify-genre-segmentation/notebooks/spotify_genre_segmentation.ipynb \
+            notebooks/spotify_genre_segmentation.ipynb \
             --output executed.ipynb --output-dir /tmp/spotify-executed
-          cp /tmp/spotify-executed/executed.ipynb spotify-genre-segmentation/notebooks/spotify_genre_segmentation.ipynb
+          cp /tmp/spotify-executed/executed.ipynb notebooks/spotify_genre_segmentation.ipynb
       - name: Publish executed notebook
         run: |
           git config user.name "github-actions[bot]"
