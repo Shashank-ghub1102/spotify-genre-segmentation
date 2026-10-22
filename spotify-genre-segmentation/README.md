@@ -1,72 +1,84 @@
 # Spotify Genre Segmentation
 
-Explore Spotify track metadata and audio features, then experiment with **K-Means clustering** and **PCA** to investigate whether songs with similar measurable characteristics group together. The notebook also includes a simple within-cluster nearest-song recommendation example.
+An exploratory unsupervised-learning project using Spotify track metadata, selected audio features, K-Means clustering, PCA visualisation, and a nearest-track recommendation example. Genre labels are used only for post-hoc interpretation.
 
-> **Project status:** exploratory/student project. The current notebook is a baseline and should not be treated as a production-ready recommendation engine.
+> **Status:** exploratory student project, not a production recommendation engine.
 
 ## Repository layout
 
-The repository root contains `requirements.txt` and this project directory:
-
 ```text
 spotify-genre-segmentation/
-├── README.md
-├── data/
-│   └── spotify_genre_segmentation.csv
-└── notebooks/
-    └── spotify_genre_segmentation.ipynb
+├── data/spotify_genre_segmentation.csv
+├── notebooks/spotify_genre_segmentation.ipynb
+├── scripts/export_results.py
+├── results/                       # generated when the export script runs
+│   ├── clustered_tracks.csv
+│   ├── clustering_metrics.csv
+│   ├── cluster_summary.csv
+│   ├── genre_distribution_by_cluster.csv
+│   ├── cluster_visualization.png
+│   ├── elbow_curve.png
+│   ├── summary.json
+│   └── SUMMARY.txt
+└── models/                        # generated when the export script runs
+    ├── kmeans_model.joblib
+    ├── scaler.joblib
+    └── model_metadata.joblib
 ```
 
 ## Dataset
 
-The CSV contains 32,833 rows and 23 columns, including playlist/track metadata, genre labels, popularity, and audio features. It is included here for project reproducibility. Please confirm the original dataset source and licence/terms before redistributing it elsewhere; this repository does not claim ownership of the underlying data.
+The included dataset has 32,833 rows and 23 columns. Please verify the original dataset's source and licence before redistributing it elsewhere.
 
-## Setup and run
+## Run the analysis and export artifacts
 
-Run these commands from the **repository root**, not from this subdirectory.
+Run commands from the repository root. No GitHub Actions workflow is required; artifacts are generated locally.
 
-Create and activate a virtual environment:
+### Windows PowerShell
 
-**Windows PowerShell**
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r spotify-genre-segmentation/requirements.txt
+python spotify-genre-segmentation/scripts/export_results.py
 ```
 
-**macOS/Linux**
+### macOS/Linux
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-Install dependencies and open the notebook:
-
-```bash
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-jupyter notebook spotify-genre-segmentation/notebooks/spotify_genre_segmentation.ipynb
+python -m pip install -r spotify-genre-segmentation/requirements.txt
+python spotify-genre-segmentation/scripts/export_results.py
 ```
 
-Use the virtual environment as the notebook kernel and run cells in order.
+The script writes CSV results, diagnostic plots, a JSON/text run summary, and reusable model/scaler files to `spotify-genre-segmentation/results/` and `spotify-genre-segmentation/models/`.
 
-## Methods explored
+## Artifact meanings
 
-1. Inspect data dimensions, types, missing values, and descriptive statistics.
-2. Explore audio-feature distributions and correlations.
-3. Standardise numeric features before clustering.
-4. Compare K-Means cluster counts with inertia and silhouette scores.
-5. Visualise a projection using PCA and inspect cluster summaries.
-6. Experiment with nearest-song recommendations within a cluster.
+- **clustered_tracks.csv** — source rows with a `Cluster` assignment.
+- **clustering_metrics.csv** — inertia and sampled silhouette scores for tested values of k.
+- **cluster_summary.csv** — track counts and feature means, medians, and standard deviations by cluster.
+- **genre_distribution_by_cluster.csv** — post-hoc genre proportions within each cluster, when the genre column exists.
+- **cluster_visualization.png** — PCA projection coloured by assigned cluster.
+- **elbow_curve.png** — inertia against cluster count.
+- **kmeans_model.joblib** — fitted K-Means model.
+- **scaler.joblib** — fitted StandardScaler; transform future data with this same scaler before predicting.
+- **model_metadata.joblib** — feature order and selected cluster count.
 
-## Important limitation
+Generated outputs are not committed automatically. After running the script, inspect the artifacts and commit the result files you want to share. Model files are reproducible from the data and script, so they can be regenerated rather than committed if repository size is a concern.
 
-Unsupervised clustering only finds structure in the chosen feature representation. Do not use track IDs, album IDs, playlist IDs, names, or arbitrary encoded category labels as if they were continuous audio measurements. For a more defensible analysis, explicitly select a documented set of audio features (such as danceability, energy, loudness, speechiness, acousticness, instrumentalness, liveness, valence, tempo, and duration), scale those features, and keep genre labels for post-hoc interpretation rather than as model inputs. Confirm row alignment after removing duplicates or missing values.
+## Method and limitations
 
-Silhouette scores and PCA plots are diagnostics; they do not prove that clusters correspond to real-world genres or listener preferences.
+The script selects available numeric audio features from danceability, energy, loudness, speechiness, acousticness, instrumentalness, liveness, valence, tempo, and duration_ms. It drops duplicate rows and rows missing selected audio features, scales inputs, compares K-Means values of k from 2 to 8, and selects k by the highest sampled silhouette score. PCA is for visualisation only.
+
+Cluster IDs are arbitrary and do not equal music genres. Silhouette scores and PCA plots are diagnostics, not proof of meaningful genre separation. The model is a baseline for learning and experimentation, not a validated recommendation engine.
 
 ## Tools
 
-Python, pandas, NumPy, Matplotlib, Seaborn, scikit-learn, and Jupyter Notebook.
+Python, pandas, NumPy, Matplotlib, scikit-learn, joblib, and Jupyter Notebook.
 
 ## Author
 
