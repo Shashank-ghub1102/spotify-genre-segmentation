@@ -1,0 +1,9 @@
+Spotify Genre Segmentation — run summary
+Rows analysed: 32,833
+Audio features: 10 (danceability, energy, loudness, speechiness, acousticness, instrumentalness, liveness, valence, tempo, duration_ms)
+Selected clusters (k): 2
+Sampled silhouette score: 0.1741
+Inertia: 283346.88
+PCA variance explained (2 components): 36.97%
+
+Interpretation: clustering is exploratory; cluster IDs are arbitrary, and silhouette is a diagnostic, not proof of genre separation.
