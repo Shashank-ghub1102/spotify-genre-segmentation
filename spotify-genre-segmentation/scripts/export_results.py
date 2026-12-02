@@ -51,13 +51,16 @@ scaler = StandardScaler()
 X_scaled = scaler.fit_transform(X)
 
 metrics = []
+# Use one fixed, shared index sample for silhouette evaluation across all k values.
+# This makes the k comparison reproducible and fair.
+rng = np.random.default_rng(RANDOM_STATE)
 sample_size = min(3000, len(X_scaled))
+silhouette_indices = rng.choice(len(X_scaled), size=sample_size, replace=False)
+X_silhouette = X_scaled[silhouette_indices]
 for k in range(2, min(8, len(X_scaled) - 1) + 1):
     model = KMeans(n_clusters=k, random_state=RANDOM_STATE, n_init=10)
     labels = model.fit_predict(X_scaled)
-    score = silhouette_score(
-        X_scaled, labels, sample_size=sample_size, random_state=RANDOM_STATE
-    )
+    score = silhouette_score(X_silhouette, labels[silhouette_indices])
     metrics.append({
         "n_clusters": k,
         "inertia": float(model.inertia_),
@@ -74,9 +77,7 @@ best_k = int(metrics_df.loc[metrics_df["sampled_silhouette_score"].idxmax(), "n_
 kmeans = KMeans(n_clusters=best_k, random_state=RANDOM_STATE, n_init=10)
 labels = kmeans.fit_predict(X_scaled)
 df["Cluster"] = labels
-final_score = silhouette_score(
-    X_scaled, labels, sample_size=sample_size, random_state=RANDOM_STATE
-)
+final_score = silhouette_score(X_silhouette, labels[silhouette_indices])
 df.to_csv(RESULTS_DIR / "clustered_tracks.csv", index=False)
 
 cluster_summary = df.groupby("Cluster")[features].agg(["mean", "median", "std"])
